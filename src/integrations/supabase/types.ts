@@ -49,6 +49,7 @@ export type Database = {
           closes_at: string
           created_at: string
           description: string
+          display_order: number
           featured: boolean
           id: string
           no_pool: number
@@ -64,6 +65,7 @@ export type Database = {
           closes_at: string
           created_at?: string
           description?: string
+          display_order?: number
           featured?: boolean
           id?: string
           no_pool?: number
@@ -79,6 +81,7 @@ export type Database = {
           closes_at?: string
           created_at?: string
           description?: string
+          display_order?: number
           featured?: boolean
           id?: string
           no_pool?: number
@@ -98,6 +101,7 @@ export type Database = {
           market_id: string
           odds: number
           potential_payout: number
+          settled_at: string | null
           side: boolean
           stake: number
           status: string
@@ -109,6 +113,7 @@ export type Database = {
           market_id: string
           odds: number
           potential_payout: number
+          settled_at?: string | null
           side: boolean
           stake: number
           status?: string
@@ -120,6 +125,7 @@ export type Database = {
           market_id?: string
           odds?: number
           potential_payout?: number
+          settled_at?: string | null
           side?: boolean
           stake?: number
           status?: string
@@ -234,6 +240,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      active_market_ids: { Args: { _limit?: number }; Returns: string[] }
       place_prediction: {
         Args: { _market_id: string; _side: boolean; _stake: number }
         Returns: {
@@ -242,6 +249,7 @@ export type Database = {
           market_id: string
           odds: number
           potential_payout: number
+          settled_at: string | null
           side: boolean
           stake: number
           status: string
@@ -253,6 +261,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      resolve_market: {
+        Args: { _market_id: string; _outcome: boolean }
+        Returns: number
       }
     }
     Enums: {

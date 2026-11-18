@@ -15,6 +15,13 @@
       "when": 1794995466847,
       "tag": "0001_kes_wallet",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794996296693,
+      "tag": "0002_market_rotation_history_settlement",
+      "breakpoints": true
     }
   ]
 }
