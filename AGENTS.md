@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+<!-- AGENT-MEMORY:BEGIN -->
+- Odds math lives in `src/lib/odds.ts` and is mirrored in the `public.place_prediction` SQL function; change both together (the DB function is the source of truth for money).
+- Balances only change inside SECURITY DEFINER SQL functions; `profiles.balance` is not client-updatable (column-level UPDATE grants). Keep it that way for deposits/payouts.
+- Every money movement writes a `wallet_transactions` row so the wallet history stays complete.
+- Public market reads go through `src/lib/markets.functions.ts` (publishable server client) so pages render on the server; signed-in data uses the browser client under `_authenticated/`.
+- Avatars bucket is private (workspace blocks public buckets); store a long-lived signed URL in `profiles.avatar_url`.
+- Single auth listener in `src/lib/auth.tsx` (AuthProvider); don't add per-page `onAuthStateChange` subscribers.
+<!-- AGENT-MEMORY:END -->
