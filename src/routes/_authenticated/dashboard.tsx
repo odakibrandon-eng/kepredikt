@@ -4,7 +4,7 @@ import { ArrowDownToLine, ArrowUpFromLine, Target, Trophy, Coins, ChevronRight }
 import { profileQuery, initials } from "@/lib/auth";
 import { myPredictionsQuery, walletQuery } from "@/lib/user-queries";
 import { marketsQuery } from "@/lib/market-queries";
-import { kes, pct, shortDate } from "@/lib/format";
+import { dateTime, kes, pct, shortDate } from "@/lib/format";
 import { yesProbability } from "@/lib/odds";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -87,16 +87,17 @@ function Dashboard() {
 
       <Tabs defaultValue="predictions" className="mt-6">
         <TabsList className="w-full bg-card">
-          <TabsTrigger value="predictions" className="flex-1">My predictions</TabsTrigger>
+          <TabsTrigger value="predictions" className="flex-1">Active predictions</TabsTrigger>
           <TabsTrigger value="wallet" className="flex-1">Wallet history</TabsTrigger>
         </TabsList>
 
         <TabsContent value="predictions" className="mt-3 space-y-2">
-          {predictions.length === 0 ? (
-            <Empty text="No predictions yet. Pick a market and choose YES or NO." />
+          {open.length === 0 ? (
+            <Empty text="No active predictions. Pick a market and choose YES or NO." />
           ) : (
-            predictions.map((p) => {
-              const now = p.market ? yesProbability(p.market.yes_pool, p.market.no_pool) : null;
+            open.slice(0, 5).map((p) => {
+              const ended = p.market ? new Date(p.market.closes_at).getTime() <= Date.now() : false;
+              const now = p.market && !ended ? yesProbability(p.market.yes_pool, p.market.no_pool) : null;
               return (
                 <Link
                   key={p.id}
@@ -110,18 +111,21 @@ function Dashboard() {
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-sm font-medium leading-snug">{p.market?.question}</p>
                     <p className="num mt-0.5 text-xs text-muted-foreground">
-                      {kes(p.stake)} @ {p.odds.toFixed(2)}x · {shortDate(p.created_at)}
+                      {kes(p.stake)} @ {p.odds.toFixed(2)}x · {dateTime(p.created_at)}
                       {now !== null && ` · now ${pct(now)} YES`}
                     </p>
                   </div>
                   <div className="text-right">
                     <p className="num text-sm font-semibold text-gold">{kes(p.potential_payout)}</p>
-                    <p className={cn("text-[11px] capitalize", p.status === "won" ? "text-yes" : p.status === "lost" ? "text-no" : "text-muted-foreground")}>{p.status}</p>
+                    <p className={cn("text-[11px]", ended ? "text-gold" : "text-yes")}>{ended ? "Awaiting result" : "Live"}</p>
                   </div>
                 </Link>
               );
             })
           )}
+          <Button asChild variant="outline" className="w-full rounded-xl">
+            <Link to="/history">See full history: active, wins &amp; losses <ChevronRight /></Link>
+          </Button>
         </TabsContent>
 
         <TabsContent value="wallet" className="mt-3 space-y-2">

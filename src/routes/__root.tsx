@@ -15,6 +15,7 @@ import { AuthProvider } from "@/lib/auth";
 import { SiteHeader, MobileNav } from "@/components/site-header";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { LiveMarkets } from "@/components/live-markets";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -134,6 +135,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <TooltipProvider delayDuration={200}>
+        <LiveMarkets />
         <SiteHeader />
         <main className="min-h-[calc(100vh-3.5rem)] pb-24 md:pb-10">
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}

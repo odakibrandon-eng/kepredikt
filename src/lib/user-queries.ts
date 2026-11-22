@@ -9,7 +9,17 @@ export type MyPrediction = {
   potential_payout: number;
   status: string;
   created_at: string;
-  market: { id: string; question: string; category: string; yes_pool: number; no_pool: number; closes_at: string } | null;
+  settled_at: string | null;
+  market: {
+    id: string;
+    question: string;
+    category: string;
+    yes_pool: number;
+    no_pool: number;
+    closes_at: string;
+    status: string;
+    outcome: boolean | null;
+  } | null;
 };
 
 export const myPredictionsQuery = (uid: string) =>
@@ -18,12 +28,13 @@ export const myPredictionsQuery = (uid: string) =>
     queryFn: async (): Promise<MyPrediction[]> => {
       const { data, error } = await supabase
         .from("predictions")
-        .select("id, side, stake, odds, potential_payout, status, created_at, markets(id, question, category, yes_pool, no_pool, closes_at)")
+        .select("id, side, stake, odds, potential_payout, status, created_at, settled_at, markets(id, question, category, yes_pool, no_pool, closes_at, status, outcome)")
         .eq("user_id", uid)
         .order("created_at", { ascending: false })
-        .limit(100);
+        .limit(500);
       if (error) throw error;
       return (data ?? []).map((r) => ({
+        settled_at: r.settled_at,
         id: r.id,
         side: r.side,
         stake: Number(r.stake),

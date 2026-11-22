@@ -22,3 +22,15 @@ export function closesIn(iso: string) {
 export function shortDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" });
 }
+
+/** Date and time in Kenya time, e.g. "18 Nov 2026, 12:50 pm". */
+export function dateTime(iso: string) {
+  return new Date(iso).toLocaleString("en-KE", {
+    timeZone: "Africa/Nairobi",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}

@@ -41,7 +41,7 @@ function MarketPage() {
   const { id } = Route.useParams();
   const { data } = useSuspenseQuery(marketQuery(id));
   if (!data) return null;
-  const { market, history } = data;
+  const { market, history, isLive } = data;
   const p = yesProbability(market.yes_pool, market.no_pool);
   const meta = isCategory(market.category) ? CATEGORY_META[market.category] : null;
   const Icon = meta?.icon;
@@ -75,7 +75,7 @@ function MarketPage() {
         </div>
 
         <aside className="lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
-          <PredictPanel market={market} />
+          <PredictPanel market={market} isLive={isLive} />
         </aside>
 
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">

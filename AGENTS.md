@@ -36,4 +36,7 @@ use the editor.
 - Public market reads go through `src/lib/markets.functions.ts` (publishable server client) so pages render on the server; signed-in data uses the browser client under `_authenticated/`.
 - Avatars bucket is private (workspace blocks public buckets); store a long-lived signed URL in `profiles.avatar_url`.
 - Single auth listener in `src/lib/auth.tsx` (AuthProvider); don't add per-page `onAuthStateChange` subscribers.
+- Live line-up = first N open, unexpired markets by `display_order` (`public.active_market_ids`, mirrored by `LIVE_MARKET_COUNT` in `markets.functions.ts`); add new markets with a higher `display_order` so they queue. Derived on read, no cron, so expiry swaps are instant.
+- Settle results only with `public.resolve_market(id, outcome)` (service_role only); it pays winners and writes wallet rows.
+- `LiveMarkets` (root) is the single realtime subscription on `markets`; it also refreshes the list when the soonest market expires.
 <!-- AGENT-MEMORY:END -->

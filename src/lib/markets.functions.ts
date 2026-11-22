@@ -36,12 +36,20 @@ export type MarketDTO = {
   featured: boolean;
 };
 
+/** How many markets are live at once. Mirrors the default of public.active_market_ids(). */
+export const LIVE_MARKET_COUNT = 16;
+
+// Live line-up: the first N open, unexpired markets in queue order. When one expires the
+// next queued market slides in on the very next read — no expired markets are ever listed.
 export const listMarkets = createServerFn({ method: "GET" }).handler(async () => {
   const { data, error } = await publicClient()
     .from("markets")
     .select(MARKET_COLS)
-    .order("featured", { ascending: false })
-    .order("volume", { ascending: false });
+    .eq("status", "open")
+    .gt("closes_at", new Date().toISOString())
+    .order("display_order", { ascending: true })
+    .order("created_at", { ascending: true })
+    .limit(LIVE_MARKET_COUNT);
   if (error) {
     console.error("listMarkets", error);
     return [] as MarketDTO[];
@@ -53,7 +61,7 @@ export const getMarket = createServerFn({ method: "GET" })
   .inputValidator((input: { id: string }) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
     const sb = publicClient();
-    const [{ data: m, error }, { data: snaps }] = await Promise.all([
+    const [{ data: m, error }, { data: snaps }, { data: live }] = await Promise.all([
       sb.from("markets").select(MARKET_COLS).eq("id", data.id).maybeSingle(),
       sb
         .from("market_snapshots")
@@ -61,11 +69,13 @@ export const getMarket = createServerFn({ method: "GET" })
         .eq("market_id", data.id)
         .order("created_at", { ascending: false })
         .limit(300),
+      sb.rpc("active_market_ids"),
     ]);
     if (error) console.error("getMarket", error);
     if (!m) return null;
     return {
       market: { ...m, yes_pool: Number(m.yes_pool), no_pool: Number(m.no_pool), volume: Number(m.volume) } as MarketDTO,
+      isLive: ((live as string[] | null) ?? []).includes(data.id),
       history: (snaps ?? []).reverse().map((s) => ({ t: s.created_at, p: Number(s.yes_prob) })),
     };
   });

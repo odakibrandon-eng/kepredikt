@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 const QUICK = [50, 100, 500, 1000];
 
-export function PredictPanel({ market }: { market: MarketDTO }) {
+export function PredictPanel({ market, isLive }: { market: MarketDTO; isLive: boolean }) {
   const [side, setSide] = useState<"yes" | "no">("yes");
   const [stakeText, setStakeText] = useState("100");
   const { session, ready } = useAuth();
@@ -28,7 +28,14 @@ export function PredictPanel({ market }: { market: MarketDTO }) {
   const payout = Number.isFinite(stake) ? potentialPayout(stake, odds) : 0;
   const balance = profile?.balance ?? 0;
   const error = session ? validateStake(stake, balance) : null;
-  const closed = market.status !== "open" || new Date(market.closes_at).getTime() <= Date.now();
+  const expired = market.status !== "open" || new Date(market.closes_at).getTime() <= Date.now();
+  const closed = expired || !isLive;
+  const closedLabel =
+    market.status === "resolved" && market.outcome !== null
+      ? `Settled: ${market.outcome ? "YES" : "NO"} won`
+      : expired
+        ? "Closed · awaiting result"
+        : "Opens soon";
 
   const place = useMutation({
     mutationFn: async () => {
@@ -100,7 +107,7 @@ export function PredictPanel({ market }: { market: MarketDTO }) {
 
       <div className="mt-4">
         {closed ? (
-          <Button disabled className="h-12 w-full rounded-xl">Market closed</Button>
+          <Button disabled className="h-12 w-full rounded-xl">{closedLabel}</Button>
         ) : !ready ? null : !session ? (
           <Button asChild variant="hero" size="xl" className="w-full">
             <Link to="/auth" search={{ redirect: `/markets/${market.id}` }}>Sign in to predict</Link>
