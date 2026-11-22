@@ -8,5 +8,8 @@
 - [x] Live odds: market changes show for every user at once
 - [x] Auto-rotate: expired markets disappear and a queued market takes their place immediately
 - [x] Market resolution + payouts to winners (owner tells Lovable the result in chat; no admin page)
+- [ ] Admin account odakibrandon@gmail.com: admin page with all wins/losses, users, markets, settle results, add markets
+- [ ] Short markets ending in 1 week, 2 weeks, 3 weeks, 1 month (+ filter by time left)
+- [ ] Hide other users' KES balances from the public (privacy)
 - [ ] Keep the queue stocked: 15 markets waiting now; add more as they run out
 - [ ] Legal: 18+ age check, responsible-gambling limits (owner is BCLB licensed)

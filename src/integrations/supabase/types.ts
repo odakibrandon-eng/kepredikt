@@ -187,6 +187,24 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       wallet_transactions: {
         Row: {
           amount: number
@@ -241,6 +259,78 @@ export type Database = {
     }
     Functions: {
       active_market_ids: { Args: { _limit?: number }; Returns: string[] }
+      admin_create_market: {
+        Args: {
+          _category: string
+          _closes_at: string
+          _description: string
+          _publish_now: boolean
+          _question: string
+          _yes_chance: number
+        }
+        Returns: string
+      }
+      admin_list_predictions: {
+        Args: { _limit?: number; _status?: string }
+        Returns: {
+          created_at: string
+          id: string
+          market_id: string
+          odds: number
+          potential_payout: number
+          question: string
+          settled_at: string
+          side: boolean
+          stake: number
+          status: string
+          user_email: string
+          user_id: string
+          user_name: string
+        }[]
+      }
+      admin_list_users: {
+        Args: never
+        Returns: {
+          avatar_url: string
+          balance: number
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          is_admin: boolean
+          lost_count: number
+          open_count: number
+          username: string
+          won_count: number
+        }[]
+      }
+      admin_overview: { Args: never; Returns: Json }
+      admin_resolve_market: {
+        Args: { _market_id: string; _outcome: boolean }
+        Returns: number
+      }
+      get_my_profile: {
+        Args: never
+        Returns: {
+          avatar_url: string
+          balance: number
+          bio: string
+          created_at: string
+          full_name: string
+          id: string
+          is_admin: boolean
+          location: string
+          username: string
+        }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_admin: { Args: never; Returns: boolean }
       place_prediction: {
         Args: { _market_id: string; _side: boolean; _stake: number }
         Returns: {
@@ -268,7 +358,7 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -395,6 +485,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const
