@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { ArrowRight, Flame } from "lucide-react";
+import { ArrowRight, Flame, Timer } from "lucide-react";
 import skyline from "@/assets/nairobi-skyline.jpg";
 import { marketsQuery } from "@/lib/market-queries";
 import { MarketCard } from "@/components/market-card";
@@ -11,7 +11,14 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
-const search = z.object({ cat: z.string().optional() });
+const search = z.object({ cat: z.string().optional(), ends: z.string().optional() });
+
+const ENDS = [
+  { key: "1w", label: "1 week", days: 7 },
+  { key: "2w", label: "2 weeks", days: 14 },
+  { key: "3w", label: "3 weeks", days: 21 },
+  { key: "1m", label: "1 month", days: 31 },
+] as const;
 
 export const Route = createFileRoute("/")({
   validateSearch: search,
@@ -31,10 +38,19 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { data: markets } = useSuspenseQuery(marketsQuery());
-  const { cat } = Route.useSearch();
+  const { cat, ends } = Route.useSearch();
   const { session } = useAuth();
   const active = isCategory(cat) ? cat : null;
-  const filtered = active ? markets.filter((m) => m.category === active) : markets;
+  const endsWindow = ENDS.find((e) => e.key === ends);
+  const now = Date.now();
+  const filtered = markets.filter(
+    (m) =>
+      (!active || m.category === active) &&
+      (!endsWindow || new Date(m.closes_at).getTime() - now <= endsWindow.days * 86_400_000),
+  );
+  const endingSoon = [...markets]
+    .filter((m) => new Date(m.closes_at).getTime() - now <= 31 * 86_400_000)
+    .sort((a, b) => new Date(a.closes_at).getTime() - new Date(b.closes_at).getTime());
   const featured = markets.filter((m) => m.featured).slice(0, 3);
   const totalVolume = markets.reduce((s, m) => s + m.volume, 0);
   const totalTraders = markets.reduce((s, m) => s + m.traders, 0);
@@ -94,12 +110,37 @@ function Index() {
         </section>
       )}
 
+      {endingSoon.length > 0 && !active && !endsWindow && (
+        <section className="mx-auto max-w-6xl px-4 pt-8">
+          <div className="mb-3 flex items-end justify-between">
+            <h2 className="flex items-center gap-2 text-lg font-bold">
+              <Timer className="size-5 text-gold" /> Ending soon
+            </h2>
+            <span className="text-xs text-muted-foreground">Results within a month</span>
+          </div>
+          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+            {endingSoon.map((m, i) => (
+              <div key={m.id} className="w-[85%] shrink-0 snap-start sm:w-[340px]">
+                <MarketCard market={m} index={i} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section id="markets" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-10">
         <h2 className="mb-3 text-lg font-bold">All markets</h2>
         <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-          <CatChip to={undefined} active={!active} label="All" />
+          <CatChip search={{ ends }} active={!active} label="All" />
           {CATEGORIES.map((c) => (
-            <CatChip key={c} to={c} active={active === c} label={CATEGORY_META[c].label} />
+            <CatChip key={c} search={{ cat: c, ends }} active={active === c} label={CATEGORY_META[c].label} />
+          ))}
+        </div>
+        <div className="-mx-4 mb-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          <span className="shrink-0 text-xs text-muted-foreground">Ends within</span>
+          <CatChip search={{ cat }} active={!endsWindow} label="Any time" small />
+          {ENDS.map((e) => (
+            <CatChip key={e.key} search={{ cat, ends: e.key }} active={endsWindow?.key === e.key} label={e.label} small />
           ))}
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -107,20 +148,32 @@ function Index() {
             <MarketCard key={m.id} market={m} index={i} />
           ))}
         </div>
-        {filtered.length === 0 && <p className="py-10 text-center text-muted-foreground">No markets here yet.</p>}
+        {filtered.length === 0 && <p className="py-10 text-center text-muted-foreground">No markets match these filters right now.</p>}
       </section>
     </div>
   );
 }
 
-function CatChip({ to, active, label }: { to: string | undefined; active: boolean; label: string }) {
+function CatChip({
+  search,
+  active,
+  label,
+  small,
+}: {
+  search: { cat?: string | undefined; ends?: string | undefined };
+  active: boolean;
+  label: string;
+  small?: boolean;
+}) {
+  const clean = Object.fromEntries(Object.entries(search).filter(([, v]) => v)) as { cat?: string; ends?: string };
   return (
     <Link
       to="/"
-      search={to ? { cat: to } : {}}
+      search={clean}
       resetScroll={false}
       className={cn(
-        "shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition",
+        "shrink-0 rounded-full border font-medium transition",
+        small ? "px-3 py-1 text-xs" : "px-4 py-1.5 text-sm",
         active ? "border-gold bg-gold text-gold-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground",
       )}
     >

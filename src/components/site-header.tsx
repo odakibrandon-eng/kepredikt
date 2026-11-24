@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { History, LayoutDashboard, TrendingUp, UserRound } from "lucide-react";
+import { History, LayoutDashboard, ShieldCheck, TrendingUp, UserRound } from "lucide-react";
 import { Logo } from "./logo";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -25,10 +25,20 @@ export function SiteHeader() {
           <Link to="/history" className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition hover:text-foreground" activeProps={{ className: "text-foreground" }}>
             History
           </Link>
+          {profile?.is_admin && (
+            <Link to="/admin" className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm text-gold transition hover:text-foreground" activeProps={{ className: "text-foreground" }}>
+              <ShieldCheck className="size-4" /> Admin
+            </Link>
+          )}
         </nav>
         <div className="flex items-center gap-2">
           {ready && session ? (
             <>
+              {profile?.is_admin && (
+                <Link to="/admin" aria-label="Admin" className="grid size-8 place-items-center rounded-full border border-gold/40 text-gold md:hidden">
+                  <ShieldCheck className="size-4" />
+                </Link>
+              )}
               <Link to="/dashboard" className="num rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-gold">
                 {kes(profile?.balance ?? 0)}
               </Link>

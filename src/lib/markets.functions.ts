@@ -37,7 +37,7 @@ export type MarketDTO = {
 };
 
 /** How many markets are live at once. Mirrors the default of public.active_market_ids(). */
-export const LIVE_MARKET_COUNT = 16;
+export const LIVE_MARKET_COUNT = 26;
 
 // Live line-up: the first N open, unexpired markets in queue order. When one expires the
 // next queued market slides in on the very next read — no expired markets are ever listed.

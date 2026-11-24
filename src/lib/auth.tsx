@@ -38,19 +38,18 @@ export type Profile = {
   location: string | null;
   balance: number;
   created_at: string;
+  is_admin: boolean;
 };
 
+// Own profile incl. private balance; other people's balances are not readable.
 export const profileQuery = (uid: string) =>
   queryOptions({
     queryKey: ["profile", uid],
     queryFn: async (): Promise<Profile | null> => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id, full_name, username, avatar_url, bio, location, balance, created_at")
-        .eq("id", uid)
-        .maybeSingle();
+      const { data, error } = await supabase.rpc("get_my_profile");
       if (error) throw error;
-      return data ? { ...data, balance: Number(data.balance) } : null;
+      const row = Array.isArray(data) ? data[0] : data;
+      return row ? { ...row, balance: Number(row.balance), is_admin: !!row.is_admin } : null;
     },
   });
 
