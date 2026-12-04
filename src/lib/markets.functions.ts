@@ -41,20 +41,25 @@ export const LIVE_MARKET_COUNT = 26;
 
 // Live line-up: the first N open, unexpired markets in queue order. When one expires the
 // next queued market slides in on the very next read — no expired markets are ever listed.
+const SPORTS = ["ufc", "nba", "football", "tennis", "volleyball", "rugby"];
+/** Sports have their own live line-up of this many. Mirrors public.active_market_ids(). */
+export const LIVE_SPORTS_COUNT = 20;
+
+const toDTO = (m: Omit<MarketDTO, "yes_pool" | "no_pool" | "volume"> & { yes_pool: unknown; no_pool: unknown; volume: unknown }) => ({ ...m, yes_pool: Number(m.yes_pool), no_pool: Number(m.no_pool), volume: Number(m.volume) }) as MarketDTO;
+
 export const listMarkets = createServerFn({ method: "GET" }).handler(async () => {
-  const { data, error } = await publicClient()
-    .from("markets")
-    .select(MARKET_COLS)
-    .eq("status", "open")
-    .gt("closes_at", new Date().toISOString())
-    .order("display_order", { ascending: true })
-    .order("created_at", { ascending: true })
-    .limit(LIVE_MARKET_COUNT);
-  if (error) {
-    console.error("listMarkets", error);
-    return [] as MarketDTO[];
-  }
-  return (data ?? []).map((m) => ({ ...m, yes_pool: Number(m.yes_pool), no_pool: Number(m.no_pool), volume: Number(m.volume) })) as MarketDTO[];
+  const sb = publicClient();
+  const now = new Date().toISOString();
+  const base = () =>
+    sb.from("markets").select(MARKET_COLS).eq("status", "open").gt("closes_at", now)
+      .order("display_order", { ascending: true }).order("created_at", { ascending: true });
+  const sportList = `(${SPORTS.join(",")})`;
+  const [main, sports] = await Promise.all([
+    base().not("category", "in", sportList).limit(LIVE_MARKET_COUNT),
+    base().in("category", SPORTS).limit(LIVE_SPORTS_COUNT),
+  ]);
+  if (main.error || sports.error) console.error("listMarkets", main.error ?? sports.error);
+  return [...(main.data ?? []), ...(sports.data ?? [])].map(toDTO);
 });
 
 export const getMarket = createServerFn({ method: "GET" })

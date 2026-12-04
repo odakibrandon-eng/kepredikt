@@ -11,7 +11,7 @@ import {
   adminUsersQuery,
   type AdminMarket,
 } from "@/lib/admin-queries";
-import { CATEGORIES, CATEGORY_META } from "@/lib/categories";
+import { ALL_CATEGORIES, CATEGORY_META } from "@/lib/categories";
 import { closesIn, dateTime, kes, pct } from "@/lib/format";
 import { yesProbability } from "@/lib/odds";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -337,7 +337,7 @@ function NewMarketTab() {
   const refresh = useRefreshAdmin();
   const [question, setQuestion] = useState("");
   const [rules, setRules] = useState("");
-  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("politics");
+  const [category, setCategory] = useState<(typeof ALL_CATEGORIES)[number]>("politics");
   const [duration, setDuration] = useState<(typeof DURATIONS)[number]["key"]>("1w");
   const [custom, setCustom] = useState("");
   const [chance, setChance] = useState(50);
@@ -393,7 +393,7 @@ function NewMarketTab() {
       <div className="space-y-1.5">
         <Label className="text-xs text-muted-foreground">Category</Label>
         <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((c) => (
+          {ALL_CATEGORIES.map((c) => (
             <Chip key={c} active={category === c} onClick={() => setCategory(c)}>{CATEGORY_META[c].label}</Chip>
           ))}
         </div>

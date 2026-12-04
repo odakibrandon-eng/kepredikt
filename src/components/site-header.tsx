@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { History, LayoutDashboard, ShieldCheck, TrendingUp, UserRound } from "lucide-react";
+import { History, LayoutDashboard, ShieldCheck, TrendingUp, Trophy, UserRound } from "lucide-react";
 import { Logo } from "./logo";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -18,6 +18,9 @@ export function SiteHeader() {
         <nav className="hidden items-center gap-1 md:flex">
           <Link to="/" className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition hover:text-foreground" activeProps={{ className: "text-foreground" }} activeOptions={{ exact: true }}>
             Markets
+          </Link>
+          <Link to="/sports" className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition hover:text-foreground" activeProps={{ className: "text-foreground" }}>
+            Sports
           </Link>
           <Link to="/dashboard" className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition hover:text-foreground" activeProps={{ className: "text-foreground" }}>
             Dashboard
@@ -68,6 +71,9 @@ export function MobileNav() {
       <div className="mx-auto flex max-w-md">
         <Link to="/" className={item} activeProps={active} activeOptions={{ exact: true }}>
           <TrendingUp className="size-5" /> Markets
+        </Link>
+        <Link to="/sports" className={item} activeProps={active}>
+          <Trophy className="size-5" /> Sports
         </Link>
         <Link to="/dashboard" className={item} activeProps={active}>
           <LayoutDashboard className="size-5" /> Dashboard

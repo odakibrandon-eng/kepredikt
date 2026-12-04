@@ -5,7 +5,7 @@ import { ArrowRight, Flame, Timer } from "lucide-react";
 import skyline from "@/assets/nairobi-skyline.jpg";
 import { marketsQuery } from "@/lib/market-queries";
 import { MarketCard } from "@/components/market-card";
-import { CATEGORIES, CATEGORY_META, isCategory } from "@/lib/categories";
+import { CATEGORIES, CATEGORY_META, isCategory, isSport } from "@/lib/categories";
 import { kes } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
@@ -37,10 +37,11 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { data: markets } = useSuspenseQuery(marketsQuery());
+  const { data: all } = useSuspenseQuery(marketsQuery());
+  const markets = all.filter((m) => !isSport(m.category));
   const { cat, ends } = Route.useSearch();
   const { session } = useAuth();
-  const active = isCategory(cat) ? cat : null;
+  const active = isCategory(cat) && !isSport(cat) ? cat : null;
   const endsWindow = ENDS.find((e) => e.key === ends);
   const now = Date.now();
   const filtered = markets.filter(
