@@ -29,6 +29,20 @@
       "when": 1795331899990,
       "tag": "0003_admin_roles_privacy_short_markets",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796461515543,
+      "tag": "0004_solana_usdc_accounting",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796461564722,
+      "tag": "0005_usdc_integrity_limits",
+      "breakpoints": true
     }
   ]
 }

@@ -99,38 +99,53 @@ export type Database = {
       predictions: {
         Row: {
           created_at: string
+          currency: string
           id: string
           market_id: string
+          network: string | null
           odds: number
+          payout_units: number | null
           potential_payout: number
+          request_key: string | null
           settled_at: string | null
           side: boolean
           stake: number
+          stake_units: number | null
           status: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          currency?: string
           id?: string
           market_id: string
+          network?: string | null
           odds: number
+          payout_units?: number | null
           potential_payout: number
+          request_key?: string | null
           settled_at?: string | null
           side: boolean
           stake: number
+          stake_units?: number | null
           status?: string
           user_id: string
         }
         Update: {
           created_at?: string
+          currency?: string
           id?: string
           market_id?: string
+          network?: string | null
           odds?: number
+          payout_units?: number | null
           potential_payout?: number
+          request_key?: string | null
           settled_at?: string | null
           side?: boolean
           stake?: number
+          stake_units?: number | null
           status?: string
           user_id?: string
         }
@@ -191,6 +206,391 @@ export type Database = {
         }
         Relationships: []
       }
+      solana_challenges: {
+        Row: {
+          address: string
+          consumed_at: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          message: string
+          network: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          consumed_at?: string | null
+          created_at?: string
+          expires_at: string
+          id?: string
+          message: string
+          network: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          consumed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          message?: string
+          network?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solana_challenges_network_fkey"
+            columns: ["network"]
+            isOneToOne: false
+            referencedRelation: "solana_config"
+            referencedColumns: ["network"]
+          },
+          {
+            foreignKeyName: "solana_challenges_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      solana_config: {
+        Row: {
+          authorization_complete: boolean
+          deposits_enabled: boolean
+          max_units: number
+          min_units: number
+          mint: string
+          network: string
+          predictions_enabled: boolean
+          treasury_address: string | null
+          withdrawal_fee_units: number
+          withdrawals_enabled: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          authorization_complete?: boolean
+          deposits_enabled?: boolean
+          max_units?: number
+          min_units?: number
+          mint: string
+          network: string
+          predictions_enabled?: boolean
+          treasury_address?: string | null
+          withdrawal_fee_units?: number
+          withdrawals_enabled?: boolean
+        }
+        Update: {
+          authorization_complete?: boolean
+          deposits_enabled?: boolean
+          max_units?: number
+          min_units?: number
+          mint?: string
+          network?: string
+          predictions_enabled?: boolean
+          treasury_address?: string | null
+          withdrawal_fee_units?: number
+          withdrawals_enabled?: boolean
+        }
+        Relationships: []
+      }
+      solana_operation_audit: {
+        Row: {
+          approved_by: string | null
+          created_at: string
+          id: number
+          operation_id: string
+          signature: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_by?: string | null
+          created_at?: string
+          id?: never
+          operation_id: string
+          signature?: string | null
+          status: string
+          user_id: string
+        }
+        Update: {
+          approved_by?: string | null
+          created_at?: string
+          id?: never
+          operation_id?: string
+          signature?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solana_operation_audit_operation_id_fkey"
+            columns: ["operation_id"]
+            isOneToOne: false
+            referencedRelation: "solana_operations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      solana_operations: {
+        Row: {
+          address: string
+          amount_units: number
+          approved_at: string | null
+          approved_by: string | null
+          blockhash: string | null
+          completed_at: string | null
+          created_at: string
+          error_code: string | null
+          fee_units: number
+          id: string
+          kind: string
+          last_valid_height: number | null
+          network: string
+          request_key: string
+          signature: string | null
+          signed_transaction: string | null
+          source_address: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          amount_units: number
+          approved_at?: string | null
+          approved_by?: string | null
+          blockhash?: string | null
+          completed_at?: string | null
+          created_at?: string
+          error_code?: string | null
+          fee_units?: number
+          id?: string
+          kind: string
+          last_valid_height?: number | null
+          network: string
+          request_key: string
+          signature?: string | null
+          signed_transaction?: string | null
+          source_address: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          amount_units?: number
+          approved_at?: string | null
+          approved_by?: string | null
+          blockhash?: string | null
+          completed_at?: string | null
+          created_at?: string
+          error_code?: string | null
+          fee_units?: number
+          id?: string
+          kind?: string
+          last_valid_height?: number | null
+          network?: string
+          request_key?: string
+          signature?: string | null
+          signed_transaction?: string | null
+          source_address?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solana_operations_network_fkey"
+            columns: ["network"]
+            isOneToOne: false
+            referencedRelation: "solana_config"
+            referencedColumns: ["network"]
+          },
+          {
+            foreignKeyName: "solana_operations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      solana_request_limits: {
+        Row: {
+          action: string
+          requests: number
+          user_id: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          requests?: number
+          user_id: string
+          window_start: string
+        }
+        Update: {
+          action?: string
+          requests?: number
+          user_id?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
+      solana_wallets: {
+        Row: {
+          address: string
+          network: string
+          user_id: string
+          verified_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          network: string
+          user_id: string
+          verified_at?: string
+        }
+        Update: {
+          address?: string
+          network?: string
+          user_id?: string
+          verified_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solana_wallets_network_fkey"
+            columns: ["network"]
+            isOneToOne: false
+            referencedRelation: "solana_config"
+            referencedColumns: ["network"]
+          },
+          {
+            foreignKeyName: "solana_wallets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      usdc_entries: {
+        Row: {
+          account: string
+          amount_units: number
+          created_at: string
+          id: number
+          journal_id: string
+          network: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account: string
+          amount_units: number
+          created_at?: string
+          id?: never
+          journal_id: string
+          network: string
+          user_id?: string | null
+        }
+        Update: {
+          account?: string
+          amount_units?: number
+          created_at?: string
+          id?: never
+          journal_id?: string
+          network?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "usdc_entries_journal_id_fkey"
+            columns: ["journal_id"]
+            isOneToOne: false
+            referencedRelation: "usdc_journals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "usdc_entries_network_fkey"
+            columns: ["network"]
+            isOneToOne: false
+            referencedRelation: "solana_config"
+            referencedColumns: ["network"]
+          },
+          {
+            foreignKeyName: "usdc_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      usdc_journals: {
+        Row: {
+          created_at: string
+          event_key: string
+          id: string
+          kind: string
+          network: string
+          operation_id: string | null
+          prediction_id: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_key: string
+          id?: string
+          kind: string
+          network: string
+          operation_id?: string | null
+          prediction_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          event_key?: string
+          id?: string
+          kind?: string
+          network?: string
+          operation_id?: string | null
+          prediction_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "usdc_journals_network_fkey"
+            columns: ["network"]
+            isOneToOne: false
+            referencedRelation: "solana_config"
+            referencedColumns: ["network"]
+          },
+          {
+            foreignKeyName: "usdc_journals_operation_id_fkey"
+            columns: ["operation_id"]
+            isOneToOne: false
+            referencedRelation: "solana_operations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "usdc_journals_prediction_id_fkey"
+            columns: ["prediction_id"]
+            isOneToOne: false
+            referencedRelation: "predictions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "usdc_journals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -213,32 +613,44 @@ export type Database = {
       wallet_transactions: {
         Row: {
           amount: number
+          amount_units: number | null
           created_at: string
+          currency: string
           id: string
           kind: string
+          network: string | null
           prediction_id: string | null
           reference: string | null
+          signature: string | null
           status: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
           amount: number
+          amount_units?: number | null
           created_at?: string
+          currency?: string
           id?: string
           kind: string
+          network?: string | null
           prediction_id?: string | null
           reference?: string | null
+          signature?: string | null
           status?: string
           user_id: string
         }
         Update: {
           amount?: number
+          amount_units?: number | null
           created_at?: string
+          currency?: string
           id?: string
           kind?: string
+          network?: string | null
           prediction_id?: string | null
           reference?: string | null
+          signature?: string | null
           status?: string
           user_id?: string
         }
@@ -341,13 +753,18 @@ export type Database = {
         Args: { _market_id: string; _side: boolean; _stake: number }
         Returns: {
           created_at: string
+          currency: string
           id: string
           market_id: string
+          network: string | null
           odds: number
+          payout_units: number | null
           potential_payout: number
+          request_key: string | null
           settled_at: string | null
           side: boolean
           stake: number
+          stake_units: number | null
           status: string
           user_id: string
         }
@@ -361,6 +778,121 @@ export type Database = {
       resolve_market: {
         Args: { _market_id: string; _outcome: boolean }
         Returns: number
+      }
+      solana_admin_operations: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          address: string
+          amount_units: number
+          approved_at: string | null
+          approved_by: string | null
+          blockhash: string | null
+          completed_at: string | null
+          created_at: string
+          error_code: string | null
+          fee_units: number
+          id: string
+          kind: string
+          last_valid_height: number | null
+          network: string
+          request_key: string
+          signature: string | null
+          signed_transaction: string | null
+          source_address: string
+          status: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "solana_operations"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      solana_approve_withdrawal: { Args: { _id: string }; Returns: undefined }
+      solana_finalize: {
+        Args: {
+          _error?: string
+          _id: string
+          _signature: string
+          _success: boolean
+        }
+        Returns: undefined
+      }
+      solana_rate_limit: {
+        Args: { _action: string; _uid: string }
+        Returns: undefined
+      }
+      solana_request: {
+        Args: {
+          _address: string
+          _amount: number
+          _key: string
+          _kind: string
+          _network: string
+          _uid: string
+        }
+        Returns: {
+          address: string
+          amount_units: number
+          approved_at: string | null
+          approved_by: string | null
+          blockhash: string | null
+          completed_at: string | null
+          created_at: string
+          error_code: string | null
+          fee_units: number
+          id: string
+          kind: string
+          last_valid_height: number | null
+          network: string
+          request_key: string
+          signature: string | null
+          signed_transaction: string | null
+          source_address: string
+          status: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "solana_operations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      solana_store_transaction: {
+        Args: {
+          _blockhash: string
+          _height: number
+          _id: string
+          _raw: string
+          _signature: string
+        }
+        Returns: undefined
+      }
+      solana_verify_wallet: {
+        Args: { _challenge: string; _uid: string }
+        Returns: undefined
+      }
+      usdc_balance: {
+        Args: { _account: string; _network: string; _uid: string }
+        Returns: number
+      }
+      usdc_fund_collateral: {
+        Args: { _key: string; _network: string; _units: number }
+        Returns: undefined
+      }
+      usdc_overview: { Args: { _network: string }; Returns: Json }
+      usdc_place_prediction: {
+        Args: {
+          _key: string
+          _market: string
+          _network: string
+          _side: boolean
+          _uid: string
+          _units: number
+        }
+        Returns: string
       }
     }
     Enums: {

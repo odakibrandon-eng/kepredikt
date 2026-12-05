@@ -13,3 +13,13 @@
 - [x] Hide other users' KES balances from the public (privacy)
 - [ ] Keep the queue stocked: 19 markets waiting now; admin adds more from the Admin page
 - [ ] Legal: 18+ age check, responsible-gambling limits (owner is BCLB licensed)
+
+## Solana USDC implementation
+- [ ] Preserve existing KES data; add isolated integer USDC accounting and immutable balanced journal
+- [ ] Wallet Standard connection and signed, expiring ownership challenges
+- [ ] Official mint balance reads and independently verified finalized deposits
+- [ ] Atomic withdrawal reservation, admin authorization and secure signer integration
+- [ ] USDC prediction stakes, collateralized payouts and settlement
+- [ ] Wallet page and mobile controls
+- [ ] Devnet verification and production handoff — blocked on treasury, RPC and audited signer
+- [ ] Abuse rate limiting — implement approved interim transactional database limits
