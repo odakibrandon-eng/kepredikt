@@ -21,6 +21,7 @@ export type Database = {
           market_id: string
           yes_prob: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -60,6 +61,7 @@ export type Database = {
           volume: number
           yes_pool: number
         }
+        ComputedFields: never
         Insert: {
           category: string
           closes_at: string
@@ -107,6 +109,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -161,6 +164,7 @@ export type Database = {
           updated_at: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           balance?: number
@@ -193,6 +197,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -216,6 +221,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -289,7 +295,7 @@ export type Database = {
         }[]
       }
       admin_list_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string
           balance: number
@@ -304,13 +310,13 @@ export type Database = {
           won_count: number
         }[]
       }
-      admin_overview: { Args: never; Returns: Json }
+      admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_resolve_market: {
         Args: { _market_id: string; _outcome: boolean }
         Returns: number
       }
       get_my_profile: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string
           balance: number
@@ -330,7 +336,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       place_prediction: {
         Args: { _market_id: string; _side: boolean; _stake: number }
         Returns: {
