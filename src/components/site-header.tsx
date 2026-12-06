@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { History, LayoutDashboard, ShieldCheck, TrendingUp, Trophy, UserRound } from "lucide-react";
+import { History, Wallet, LayoutDashboard, ShieldCheck, TrendingUp, Trophy, UserRound } from "lucide-react";
 import { Logo } from "./logo";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -24,6 +24,9 @@ export function SiteHeader() {
           </Link>
           <Link to="/dashboard" className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition hover:text-foreground" activeProps={{ className: "text-foreground" }}>
             Dashboard
+          </Link>
+          <Link to="/wallet" className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition hover:text-foreground" activeProps={{ className: "text-foreground" }}>
+            USDC Wallet
           </Link>
           <Link to="/history" className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition hover:text-foreground" activeProps={{ className: "text-foreground" }}>
             History
@@ -80,6 +83,9 @@ export function MobileNav() {
         </Link>
         <Link to="/history" className={item} activeProps={active}>
           <History className="size-5" /> History
+        </Link>
+        <Link to="/wallet" className={item} activeProps={active}>
+          <Wallet className="size-5" /> Wallet
         </Link>
         <Link to="/profile" className={item} activeProps={active}>
           <UserRound className="size-5" /> Profile
