@@ -15,11 +15,11 @@
 - [ ] Legal: 18+ age check, responsible-gambling limits (owner is BCLB licensed)
 
 ## Solana USDC implementation
-- [ ] Preserve existing KES data; add isolated integer USDC accounting and immutable balanced journal
-- [ ] Wallet Standard connection and signed, expiring ownership challenges
-- [ ] Official mint balance reads and independently verified finalized deposits
-- [ ] Atomic withdrawal reservation, admin authorization and secure signer integration
-- [ ] USDC prediction stakes, collateralized payouts and settlement
-- [ ] Wallet page and mobile controls
-- [ ] Devnet verification and production handoff — blocked on treasury, RPC and audited signer
-- [ ] Abuse rate limiting — implement approved interim transactional database limits
+- [x] Preserve existing KES data; add isolated integer USDC accounting and immutable balanced journal
+- [x] Wallet Standard connection and signed, expiring ownership challenges
+- [x] Official mint balance reads and independently verified finalized deposits
+- [x] Atomic withdrawal reservation, admin authorization and secure signer integration
+- [x] USDC prediction stakes, collateralized payouts and settlement
+- [x] Wallet page and mobile controls
+- [ ] Devnet end-to-end payments — blocked: treasury address, funded Devnet test wallet and secure withdrawal signer needed
+- [x] Abuse rate limiting — implement approved interim transactional database limits

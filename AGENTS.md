@@ -40,4 +40,8 @@ use the editor.
 - Settle results only with `public.resolve_market(id, outcome)` (service_role) or its admin wrapper `admin_resolve_market`; it pays winners and writes wallet rows.
 - Admin = `user_roles` row checked by `public.is_admin()`; every admin read/write is a SECURITY DEFINER `admin_*` function that checks it. `profiles.balance` is not publicly selectable; own balance comes from `get_my_profile()`.
 - `LiveMarkets` (root) is the single realtime subscription on `markets`; it also refreshes the list when the soonest market expires.
+- USDC is separate from KES: authoritative money is integer base units in `usdc_entries`; every journal balances to zero and is immutable. Never derive USDC from legacy numeric `amount`/`stake` columns.
+- USDC credits only after backend finalized-chain verification; record the signed transaction signature before broadcast and let monitoring decide ambiguous outcomes.
+- Mainnet money requires DB `authorization_complete`, the per-feature DB flag and server secret `SOLANA_MAINNET_FINANCIAL_ENABLED=true`.
+- Solana server dependencies use browser builds via aliases in `vite.config.ts` because Workers cannot resolve their node exports.
 <!-- AGENT-MEMORY:END -->
