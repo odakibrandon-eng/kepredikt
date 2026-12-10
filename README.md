@@ -1,14 +1,18 @@
-# Welcome to your Lovable project
+# Kepredikt
+
+Create me a Kenyan prediction market where where people can predict what will happen next in Kenyan politics, companies, finance, banks and tech companies call the app Kepredikt give smooth dashboard profile section where users add profile pictures and other details like names etc users must login/sign-up with Google or apple accounts find good predictions users will only answer yes or know every answer will have odds depending on how likely or unlikely it will happen
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://kepredikt.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/54585d40-4675-4751-b8c5-42ffc6c05549).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +24,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
