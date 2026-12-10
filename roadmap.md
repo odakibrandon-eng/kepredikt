@@ -15,6 +15,7 @@
 - [ ] Legal: 18+ age check, responsible-gambling limits (owner is BCLB licensed)
 
 ## Solana USDC implementation
+- [x] Add manual KES/USDC and automatic funded-currency prediction selection; keep history amounts separate
 - [x] Preserve existing KES data; add isolated integer USDC accounting and immutable balanced journal
 - [x] Wallet Standard connection and signed, expiring ownership challenges
 - [x] Official mint balance reads and independently verified finalized deposits

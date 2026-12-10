@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { MarketCard } from "@/components/market-card";
 import { cn } from "@/lib/utils";
+import { predictionAmount, predictionTotal } from "@/lib/prediction-money";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   loader: async ({ context }) => {
@@ -44,8 +45,8 @@ function Dashboard() {
   const { data: markets } = useSuspenseQuery(marketsQuery());
 
   const open = predictions.filter((p) => p.status === "open");
-  const staked = open.reduce((s, p) => s + p.stake, 0);
-  const potential = open.reduce((s, p) => s + p.potential_payout, 0);
+  const staked = predictionTotal(open, "stake");
+  const potential = predictionTotal(open, "payout");
   const won = predictions.filter((p) => p.status === "won").length;
   const settled = predictions.filter((p) => p.status !== "open").length;
   const firstName = profile?.full_name?.split(" ")[0] ?? "there";
@@ -80,8 +81,8 @@ function Dashboard() {
 
       <section className="mt-4 grid grid-cols-3 gap-2">
         <StatCard icon={<Target className="size-4 text-gold" />} label="Open" value={String(open.length)} />
-        <StatCard icon={<Coins className="size-4 text-gold" />} label="At stake" value={kes(staked, { compact: true })} />
-        <StatCard icon={<Trophy className="size-4 text-gold" />} label="To win" value={kes(potential, { compact: true })} />
+        <StatCard icon={<Coins className="size-4 text-gold" />} label="At stake" value={staked} />
+        <StatCard icon={<Trophy className="size-4 text-gold" />} label="To win" value={potential} />
       </section>
       {settled > 0 && <p className="mt-2 text-xs text-muted-foreground">Win rate: {pct(won / settled)} of {settled} settled.</p>}
 
@@ -111,12 +112,12 @@ function Dashboard() {
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-sm font-medium leading-snug">{p.market?.question}</p>
                     <p className="num mt-0.5 text-xs text-muted-foreground">
-                      {kes(p.stake)} @ {p.odds.toFixed(2)}x · {dateTime(p.created_at)}
+                      {predictionAmount(p, "stake")} @ {p.odds.toFixed(2)}x · {dateTime(p.created_at)}
                       {now !== null && ` · now ${pct(now)} YES`}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="num text-sm font-semibold text-gold">{kes(p.potential_payout)}</p>
+                    <p className="num text-sm font-semibold text-gold">{predictionAmount(p, "payout")}</p>
                     <p className={cn("text-[11px]", ended ? "text-gold" : "text-yes")}>{ended ? "Awaiting result" : "Live"}</p>
                   </div>
                 </Link>
@@ -178,7 +179,7 @@ function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string
   return (
     <div className="rounded-2xl border border-border bg-card p-3">
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">{icon}{label}</div>
-      <div className="num mt-1 truncate text-lg font-semibold">{value}</div>
+      <div className="num mt-1 break-words text-sm font-semibold">{value}</div>
     </div>
   );
 }

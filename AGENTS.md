@@ -44,4 +44,5 @@ use the editor.
 - USDC credits only after backend finalized-chain verification; record the signed transaction signature before broadcast and let monitoring decide ambiguous outcomes.
 - Mainnet money requires DB `authorization_complete`, the per-feature DB flag and server secret `SOLANA_MAINNET_FINANCIAL_ENABLED=true`.
 - Keep Solana browser-entry aliases aligned in `vite.config.ts` and `nitro.config.ts`: Vite and the final Nitro server bundler resolve dependencies separately, and Workers cannot resolve node-only exports.
+- Prediction currency selection uses separate per-currency stakes and available platform balances; Auto prefers a valid KES stake, then enabled USDC, without conversion or combining funds.
 <!-- AGENT-MEMORY:END -->

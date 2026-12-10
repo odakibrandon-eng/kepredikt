@@ -3,7 +3,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { CalendarClock, CheckCircle2, Hourglass, Radio, Trophy, XCircle } from "lucide-react";
 import { myPredictionsQuery, type MyPrediction } from "@/lib/user-queries";
-import { dateTime, kes, pct } from "@/lib/format";
+import { dateTime, pct } from "@/lib/format";
+import { predictionAmount, predictionTotal } from "@/lib/prediction-money";
 import { yesProbability } from "@/lib/odds";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -38,10 +39,10 @@ function HistoryPage() {
 
   const wins = settled.filter((p) => p.status === "won");
   const losses = settled.filter((p) => p.status === "lost");
-  const totalWon = wins.reduce((s, p) => s + p.potential_payout, 0);
-  const totalLost = losses.reduce((s, p) => s + p.stake, 0);
-  const net = wins.reduce((s, p) => s + (p.potential_payout - p.stake), 0) - totalLost;
-  const atStake = active.reduce((s, p) => s + p.stake, 0);
+  const totalWon = predictionTotal(wins, "payout");
+  const totalLost = predictionTotal(losses, "stake");
+  const net = predictionTotal([...wins, ...losses.map((p) => ({ ...p, potential_payout: 0, payout_units: "0" }))], "profit");
+  const atStake = predictionTotal(active, "stake");
 
   return (
     <div className="mx-auto max-w-3xl px-4 pt-6">
@@ -55,7 +56,7 @@ function HistoryPage() {
             <Radio className="size-5 text-gold" /> Active predictions
             <span className="num rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-muted-foreground">{active.length}</span>
           </h2>
-          <span className="num text-xs text-muted-foreground">{kes(atStake)} at stake</span>
+          <span className="num max-w-[50%] text-right text-xs text-muted-foreground">{atStake} at stake</span>
         </div>
         {active.length === 0 ? (
           <Empty text="No active predictions right now." />
@@ -73,9 +74,9 @@ function HistoryPage() {
         </h2>
 
         <div className="mt-3 grid grid-cols-3 gap-2">
-          <Summary label={`Won (${wins.length})`} value={kes(totalWon, { compact: true })} tone="yes" />
-          <Summary label={`Lost (${losses.length})`} value={kes(totalLost, { compact: true })} tone="no" />
-          <Summary label="Net" value={`${net >= 0 ? "+" : "−"}${kes(Math.abs(net), { compact: true })}`} tone={net >= 0 ? "yes" : "no"} />
+          <Summary label={`Won (${wins.length})`} value={totalWon} tone="yes" />
+          <Summary label={`Lost (${losses.length})`} value={totalLost} tone="no" />
+          <Summary label="Net" value={net} tone="yes" />
         </div>
 
         <div className="mt-4 flex gap-2" role="tablist" aria-label="Filter results">
@@ -131,11 +132,11 @@ function ActiveRow({ p }: { p: MyPrediction }) {
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 text-sm font-medium leading-snug">{p.market?.question}</p>
           <p className="num mt-1 text-xs text-muted-foreground">
-            {kes(p.stake)} @ {p.odds.toFixed(2)}x{now !== null && !closed ? ` · now ${pct(now)} YES` : ""}
+            {predictionAmount(p, "stake")} @ {p.odds.toFixed(2)}x{now !== null && !closed ? ` · now ${pct(now)} YES` : ""}
           </p>
         </div>
         <div className="text-right">
-          <p className="num text-sm font-semibold text-gold">{kes(p.potential_payout)}</p>
+          <p className="num text-sm font-semibold text-gold">{predictionAmount(p, "payout")}</p>
           <span className={cn("mt-0.5 inline-flex items-center gap-1 text-[11px]", closed ? "text-gold" : "text-yes")}>
             {closed ? <Hourglass className="size-3" /> : <span className="size-1.5 animate-pulse rounded-full bg-yes" />}
             {closed ? "Awaiting result" : "Live"}
@@ -167,13 +168,13 @@ function ResultRow({ p }: { p: MyPrediction }) {
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 text-sm font-medium leading-snug">{p.market?.question}</p>
           <p className="num mt-1 text-xs text-muted-foreground">
-            {kes(p.stake)} @ {p.odds.toFixed(2)}x
+            {predictionAmount(p, "stake")} @ {p.odds.toFixed(2)}x
             {p.market?.outcome !== null && p.market?.outcome !== undefined && ` · Result: ${p.market.outcome ? "YES" : "NO"}`}
           </p>
         </div>
         <div className="text-right">
           <p className={cn("num text-sm font-semibold", won ? "text-yes" : "text-no")}>
-            {won ? `+${kes(p.potential_payout)}` : `−${kes(p.stake)}`}
+            {won ? `+${predictionAmount(p, "payout")}` : `−${predictionAmount(p, "stake")}`}
           </p>
           <span className={cn("mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium", won ? "text-yes" : "text-no")}>
             {won ? <CheckCircle2 className="size-3" /> : <XCircle className="size-3" />}
@@ -191,9 +192,9 @@ function ResultRow({ p }: { p: MyPrediction }) {
 
 function Summary({ label, value, tone }: { label: string; value: string; tone: "yes" | "no" }) {
   return (
-    <div className="rounded-2xl border border-border bg-background/60 p-3">
+    <div className="min-w-0 rounded-2xl border border-border bg-background/60 p-3">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className={cn("num mt-1 truncate text-base font-semibold", tone === "yes" ? "text-yes" : "text-no")}>{value}</div>
+      <div className={cn("num mt-1 break-words text-sm font-semibold", tone === "yes" ? "text-yes" : "text-no")}>{value}</div>
     </div>
   );
 }

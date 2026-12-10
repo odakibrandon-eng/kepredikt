@@ -7,6 +7,10 @@ export type MyPrediction = {
   stake: number;
   odds: number;
   potential_payout: number;
+  currency: string;
+  network: string | null;
+  stake_units: string | null;
+  payout_units: string | null;
   status: string;
   created_at: string;
   settled_at: string | null;
@@ -28,7 +32,7 @@ export const myPredictionsQuery = (uid: string) =>
     queryFn: async (): Promise<MyPrediction[]> => {
       const { data, error } = await supabase
         .from("predictions")
-        .select("id, side, stake, odds, potential_payout, status, created_at, settled_at, markets(id, question, category, yes_pool, no_pool, closes_at, status, outcome)")
+        .select("id, side, stake, odds, potential_payout, currency, network, stake_units, payout_units, status, created_at, settled_at, markets(id, question, category, yes_pool, no_pool, closes_at, status, outcome)")
         .eq("user_id", uid)
         .order("created_at", { ascending: false })
         .limit(500);
@@ -40,6 +44,10 @@ export const myPredictionsQuery = (uid: string) =>
         stake: Number(r.stake),
         odds: Number(r.odds),
         potential_payout: Number(r.potential_payout),
+        currency: r.currency,
+        network: r.network,
+        stake_units: r.stake_units === null ? null : String(r.stake_units),
+        payout_units: r.payout_units === null ? null : String(r.payout_units),
         status: r.status,
         created_at: r.created_at,
         market: r.markets
@@ -58,6 +66,7 @@ export const walletQuery = (uid: string) =>
       const { data, error } = await supabase
         .from("wallet_transactions")
         .select("id, kind, amount, status, reference, created_at")
+        .eq("currency", "KES")
         .eq("user_id", uid)
         .order("created_at", { ascending: false })
         .limit(30);
