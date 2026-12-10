@@ -43,5 +43,5 @@ use the editor.
 - USDC is separate from KES: authoritative money is integer base units in `usdc_entries`; every journal balances to zero and is immutable. Never derive USDC from legacy numeric `amount`/`stake` columns.
 - USDC credits only after backend finalized-chain verification; record the signed transaction signature before broadcast and let monitoring decide ambiguous outcomes.
 - Mainnet money requires DB `authorization_complete`, the per-feature DB flag and server secret `SOLANA_MAINNET_FINANCIAL_ENABLED=true`.
-- Solana server dependencies use browser builds via aliases in `vite.config.ts` because Workers cannot resolve their node exports.
+- Keep Solana browser-entry aliases aligned in `vite.config.ts` and `nitro.config.ts`: Vite and the final Nitro server bundler resolve dependencies separately, and Workers cannot resolve node-only exports.
 <!-- AGENT-MEMORY:END -->
