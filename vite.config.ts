@@ -18,6 +18,7 @@ export default defineConfig({
   vite: {
     resolve: {
       alias: [
+      { find: /^safe-buffer$/, replacement: fileURLToPath(new URL("./src/shims/safe-buffer.ts", import.meta.url)) },
       { find: /^rpc-websockets$/, replacement: browser("rpc-websockets") },
       { find: /^@solana\/codecs$/, replacement: browser("@solana/codecs") },
       { find: /^@solana\/codecs-core$/, replacement: browser("@solana/codecs-core") },

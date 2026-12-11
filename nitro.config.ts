@@ -7,6 +7,7 @@ export default defineNitroConfig({
   // Nitro bundles the final server separately from Vite, so it needs the same
   // explicit browser entries for packages without a Worker/default export.
   alias: {
+    'safe-buffer': fileURLToPath(new URL('./src/shims/safe-buffer.ts', import.meta.url)),
     'rpc-websockets': browser('rpc-websockets'),
     '@solana/codecs': browser('@solana/codecs'),
     '@solana/codecs-core': browser('@solana/codecs-core'),
